@@ -32,6 +32,14 @@ if (typeof app.setDesktopName === 'function') {
   app.setDesktopName('gemini.desktop');
 }
 
+// Spoof standard Chrome UA (matching bundled Chromium version) so Google/Gemini
+// does not see Electron/app tokens in User-Agent or Client Hints.
+app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
+const CHROME_VERSION = process.versions.chrome || '156.0.0.0';
+const CHROME_MAJOR = CHROME_VERSION.split('.')[0] || '156';
+const CHROME_UA = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CHROME_MAJOR}.0.0.0 Safari/537.36`;
+app.userAgentFallback = CHROME_UA;
+
 // Single instance lock: re-launching focuses/shows the existing hidden window instantly
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -216,6 +224,23 @@ function toggleMainWindow() {
 
 function setupSession() {
   const ses = session.defaultSession;
+  ses.setUserAgent(CHROME_UA);
+
+  ses.webRequest.onBeforeSendHeaders((details, callback) => {
+    const headers = { ...details.requestHeaders };
+    for (const key of Object.keys(headers)) {
+      const lower = key.toLowerCase();
+      if (lower === 'user-agent') {
+        headers[key] = CHROME_UA;
+      } else if (lower === 'sec-ch-ua') {
+        headers[key] = `"Google Chrome";v="${CHROME_MAJOR}", "Chromium";v="${CHROME_MAJOR}", "Not_A Brand";v="24"`;
+      } else if (lower === 'sec-ch-ua-full-version-list') {
+        headers[key] = `"Google Chrome";v="${CHROME_VERSION}", "Chromium";v="${CHROME_VERSION}", "Not_A Brand";v="24.0.0.0"`;
+      }
+    }
+    callback({ requestHeaders: headers });
+  });
+
   const allowedPermissions = new Set([
     'clipboard-read',
     'clipboard-sanitized-write',
