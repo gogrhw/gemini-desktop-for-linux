@@ -17,6 +17,7 @@ const path = require('path');
 const GEMINI_URL = 'https://gemini.google.com/app';
 const DESKTOP_LAYOUT_WIDTH = 960;
 const CHAT_FONT_SCALE = 0.875;
+const SIDEBAR_FONT_SCALE = 1.15;
 const ASSETS_DIR = fs.existsSync(path.join(__dirname, '..', 'assets'))
   ? path.join(__dirname, '..', 'assets')
   : __dirname;
@@ -433,6 +434,46 @@ function createMainWindow(startUrl = GEMINI_URL) {
         }
         :is(message-content, user-query .query-text, rich-textarea .ql-editor)
           :is(message-content, user-query .query-text, rich-textarea .ql-editor) {
+          zoom: 1;
+        }
+        /* 调大侧边栏文字字号，不影响图标与侧边栏展开/收起宽度，并防止嵌套重复缩放 */
+        bard-sidenav :is(
+          gem-nav-list-item .title-text,
+          conversations-list .conversation-title,
+          conversations-list .title,
+          conversations-list .imported-chats-title,
+          expandable-section .expandable-section-title,
+          sidenav-mavatar-footer .mavatar-user-name,
+          sidenav-mavatar-footer .mavatar-tier-label,
+          sidenav-mavatar-footer .mavatar-enterprise-label,
+          side-nav-action-button .gds-label-l,
+          side-nav-action-button .mdc-button__label
+        ) {
+          zoom: ${SIDEBAR_FONT_SCALE};
+        }
+        bard-sidenav :is(
+          gem-nav-list-item .title-text,
+          conversations-list .conversation-title,
+          conversations-list .title,
+          conversations-list .imported-chats-title,
+          expandable-section .expandable-section-title,
+          sidenav-mavatar-footer .mavatar-user-name,
+          sidenav-mavatar-footer .mavatar-tier-label,
+          sidenav-mavatar-footer .mavatar-enterprise-label,
+          side-nav-action-button .gds-label-l,
+          side-nav-action-button .mdc-button__label
+        ) :is(
+          gem-nav-list-item .title-text,
+          conversations-list .conversation-title,
+          conversations-list .title,
+          conversations-list .imported-chats-title,
+          expandable-section .expandable-section-title,
+          sidenav-mavatar-footer .mavatar-user-name,
+          sidenav-mavatar-footer .mavatar-tier-label,
+          sidenav-mavatar-footer .mavatar-enterprise-label,
+          side-nav-action-button .gds-label-l,
+          side-nav-action-button .mdc-button__label
+        ) {
           zoom: 1;
         }
         /* 屏蔽浏览器默认焦点黑框与 Angular Material / GM3 键盘焦点指示器 */
