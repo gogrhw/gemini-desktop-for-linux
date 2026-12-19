@@ -448,7 +448,9 @@ function createMainWindow(startUrl = GEMINI_URL) {
     `).catch((err) => console.error('[Gemini] Failed to install native guards:', err));
     if (isGeminiUrl(wc.getURL())) {
       wc.insertCSS(`
-        gem-nav-list-item .trailing-text-container { display: none !important; }
+        gem-nav-list-item .trailing-text-container,
+        gem-nav-list-item .new-badge,
+        gem-nav-list-item [data-test-id="new-badge"] { display: none !important; }
         /* 新对话首页的装饰背景：无限循环的 border-radius + blur(100px+) 光斑、
            以及 background-position 渐变条，都无法走合成器，每帧主线程重绘，
            导致渲染进程常驻 60%+ CPU。冻结在当前帧，外观基本不变。 */
