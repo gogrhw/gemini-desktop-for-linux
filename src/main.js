@@ -15,7 +15,6 @@ const {
 const {
   GEMINI_URL,
   DESKTOP_LAYOUT_WIDTH,
-  CHROME_UA,
   ICON_PATH,
   TRAY_ICON_PATH,
   RENDERER_DIR,
@@ -37,11 +36,9 @@ if (typeof app.setDesktopName === 'function') {
   app.setDesktopName('gemini.desktop');
 }
 
-app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
 if (isQuicDisabled()) {
   app.commandLine.appendSwitch('disable-quic');
 }
-app.userAgentFallback = CHROME_UA;
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

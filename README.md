@@ -117,7 +117,7 @@ User data (Google session cookies, cache, and `window-state.json`) is stored in 
 │   ├── main.js              # App bootstrap, window lifecycle, tray
 │   ├── config.js            # Constants, user config, feature flags, URL helpers
 │   ├── window-state.js      # Window bounds persistence & multi-monitor validation
-│   ├── session.js           # Chrome UA/Client Hints, permissions, cache reset
+│   ├── session.js           # Permissions and cache reset
 │   ├── input.js             # Context menu & shortcut guards
 │   └── renderer/
 │       ├── gemini.css       # Injected styles (CPU fix, typography, compact footer)

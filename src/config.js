@@ -6,10 +6,6 @@ const path = require('path');
 const GEMINI_URL = 'https://gemini.google.com/app';
 const DESKTOP_LAYOUT_WIDTH = 960;
 
-const CHROME_VERSION = process.versions.chrome || '156.0.0.0';
-const CHROME_MAJOR = CHROME_VERSION.split('.')[0] || '156';
-const CHROME_UA = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CHROME_MAJOR}.0.0.0 Safari/537.36`;
-
 const ASSETS_DIR = fs.existsSync(path.join(__dirname, '..', 'assets'))
   ? path.join(__dirname, '..', 'assets')
   : __dirname;
@@ -96,9 +92,6 @@ function isTrustedGoogleOrigin(urlStr) {
 module.exports = {
   GEMINI_URL,
   DESKTOP_LAYOUT_WIDTH,
-  CHROME_VERSION,
-  CHROME_MAJOR,
-  CHROME_UA,
   ICON_PATH,
   TRAY_ICON_PATH,
   RENDERER_DIR,

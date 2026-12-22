@@ -3,9 +3,6 @@
 const { session } = require('electron');
 const {
   GEMINI_URL,
-  CHROME_VERSION,
-  CHROME_MAJOR,
-  CHROME_UA,
   isGeminiUrl,
   isTrustedGoogleOrigin,
 } = require('./config');
@@ -23,22 +20,6 @@ const ALLOWED_PERMISSIONS = new Set([
 
 function setupSession() {
   const ses = session.defaultSession;
-  ses.setUserAgent(CHROME_UA);
-
-  ses.webRequest.onBeforeSendHeaders((details, callback) => {
-    const headers = { ...details.requestHeaders };
-    for (const key of Object.keys(headers)) {
-      const lower = key.toLowerCase();
-      if (lower === 'user-agent') {
-        headers[key] = CHROME_UA;
-      } else if (lower === 'sec-ch-ua') {
-        headers[key] = `"Google Chrome";v="${CHROME_MAJOR}", "Chromium";v="${CHROME_MAJOR}", "Not_A Brand";v="24"`;
-      } else if (lower === 'sec-ch-ua-full-version-list') {
-        headers[key] = `"Google Chrome";v="${CHROME_VERSION}", "Chromium";v="${CHROME_VERSION}", "Not_A Brand";v="24.0.0.0"`;
-      }
-    }
-    callback({ requestHeaders: headers });
-  });
 
   ses.setPermissionRequestHandler((webContents, permission, callback, details) => {
     const origin = details?.requestingUrl || webContents.getURL();
