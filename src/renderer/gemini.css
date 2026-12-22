@@ -9,7 +9,9 @@
 /* Hide trailing shortcut hints and "New" badges in sidebar nav items */
 gem-nav-list-item .trailing-text-container,
 gem-nav-list-item .new-badge,
-gem-nav-list-item [data-test-id="new-badge"] {
+gem-nav-list-item [data-test-id="new-badge"],
+[data-test-id="side-nav"] [aria-keyshortcuts] > span > div[aria-hidden="true"],
+[data-test-id="side-nav"] nav :is(a, button) > span > div > span:has(> bdi) + span[aria-hidden="true"] {
   display: none !important;
 }
 
@@ -37,6 +39,10 @@ bard-sidenav :is(
   expandable-section .expandable-section-title,
   side-nav-action-button .gds-label-l,
   side-nav-action-button .mdc-button__label
+),
+[data-test-id="side-nav"] :is(
+  nav :is(a, button) span:has(> bdi),
+  section > div > button > span:not([aria-hidden="true"]):not(:has([aria-hidden="true"], svg))
 ) {
   zoom: var(--gemini-sidebar-font-scale);
 }
