@@ -132,9 +132,11 @@ fi
 
 echo "Installing app source to $INSTALL_DIR/resources/app..."
 rm -rf "$INSTALL_DIR/resources/app"
-mkdir -p "$INSTALL_DIR/resources/app/src" "$INSTALL_DIR/resources/app/assets"
+mkdir -p "$INSTALL_DIR/resources/app/assets"
 install -m 644 "$REPO_DIR/package.json" "$INSTALL_DIR/resources/app/package.json"
-install -m 644 "$REPO_DIR/src/main.js" "$INSTALL_DIR/resources/app/src/main.js"
+cp -R "$REPO_DIR/src" "$INSTALL_DIR/resources/app/src"
+find "$INSTALL_DIR/resources/app/src" -type d -exec chmod 755 {} +
+find "$INSTALL_DIR/resources/app/src" -type f -exec chmod 644 {} +
 install -m 644 "$REPO_DIR/assets/icon.png" "$INSTALL_DIR/resources/app/assets/icon.png"
 install -m 644 "$REPO_DIR/assets/tray-icon.png" "$INSTALL_DIR/resources/app/assets/tray-icon.png"
 

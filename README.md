@@ -10,7 +10,7 @@ A lightweight, zero-dependency Electron desktop wrapper for [Google Gemini](http
 - **Close to System Tray & Instant Resume**: Closing the window hides it to the system tray instead of exiting. Single-instance lock ensures re-launching focuses the existing window immediately.
 - **CPU Usage Optimization**: Pauses Gemini's homepage infinite CSS blur/gradient animations (`.nl-blob`, `.gradient-strip`) that otherwise trigger continuous main-thread repaints and 60%+ idle CPU usage.
 - **Native Desktop Feel**:
-  - Blocks browser-style navigation and accidental zoom triggers (`Ctrl+R`, `F5`, `Ctrl +/-/0`, `Alt+Left/Right`, `Ctrl+P/S/U`, mouse side buttons, and `Ctrl+Wheel` / pinch zoom).
+  - Blocks browser-style navigation and accidental zoom triggers (`Ctrl+R`, `F5`, `Ctrl +/-/0`, `Alt+Left/Right`, `Ctrl+P/S`, mouse side buttons, and `Ctrl+Wheel` / pinch zoom), while leaving `Ctrl+U` available for Gemini file upload.
   - Keeps Gemini in desktop layout on narrower windows by automatically scaling below `960px` width.
   - Slightly refines chat text density (`0.875` scale, ~16px -> 14px) without compounding nested elements.
   - Remembers window position, size, and maximized state across restarts with multi-monitor bounds validation.
@@ -69,11 +69,24 @@ npm run start:wayland  # With Wayland + IME flags
 | --- | --- |
 | Hide window to tray | Window Close button or `Ctrl+W` |
 | Toggle show / hide | Left-click tray icon |
-| Tray menu (`Show Gemini`, `Hide to Menu`, `New Chat`, `Quit Gemini`) | Right-click tray icon |
+| Tray menu (`Show Gemini`, `Hide to Menu`, `New Chat`, `Clear Cache & Reload`, `Quit Gemini`) | Right-click tray icon |
 | Quit completely | `Ctrl+Q` or Tray -> `Quit Gemini` |
 | Toggle DevTools | `F12` or `Ctrl+Shift+I` |
 
 > **GNOME Note**: To display the system tray icon in GNOME Shell, install an AppIndicator extension such as [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/).
+
+### Optional Configuration
+
+User configuration is read from `~/.config/Gemini/config.json` (all options are optional):
+
+```json
+{
+  "macShortcuts": true
+}
+```
+
+- `macShortcuts` (or env `GEMINI_MAC_SHORTCUTS=1` / `0`): Display macOS symbols (`⌘`, `⇧`, `⌥`) in Gemini shortcut hints/dialog and context menu accelerators (intended for setups using a `Super → Ctrl` remapper such as `xremap`).
+- Env `GEMINI_ENABLE_QUIC=1`: Re-enable QUIC/HTTP3 (disabled by default to improve reliability over TCP proxies).
 
 ## Data & Uninstall
 
@@ -101,7 +114,15 @@ User data (Google session cookies, cache, and `window-state.json`) is stored in 
 │   ├── install.sh          # User-level Linux installer
 │   └── uninstall.sh        # Clean uninstaller
 ├── src/
-│   └── main.js             # Electron main process
+│   ├── main.js              # App bootstrap, window lifecycle, tray
+│   ├── config.js            # Constants, user config, feature flags, URL helpers
+│   ├── window-state.js      # Window bounds persistence & multi-monitor validation
+│   ├── session.js           # Chrome UA/Client Hints, permissions, cache reset
+│   ├── input.js             # Context menu & shortcut guards
+│   └── renderer/
+│       ├── gemini.css       # Injected styles (CPU fix, typography, compact footer)
+│       ├── native-guards.js # Side-button, zoom, Tab & focus guards
+│       └── mac-shortcuts.js # Optional Mac shortcut label formatter
 ├── package.json
 └── LICENSE
 ```
