@@ -13,7 +13,6 @@ const {
 } = require('electron');
 
 const {
-  GEMINI_URL,
   DESKTOP_LAYOUT_WIDTH,
   ICON_PATH,
   TRAY_ICON_PATH,
@@ -24,6 +23,10 @@ const {
   isSafeHttpUrl,
   isGeminiUrl,
   isGoogleAuthUrl,
+  extractAccountIndex,
+  getGeminiHomeUrl,
+  loadLastAccountIndex,
+  saveLastAccountIndex,
 } = require('./config');
 const { createWindowStateManager } = require('./window-state');
 const { setupSession, clearCacheAndReload } = require('./session');
@@ -45,9 +48,11 @@ if (!app.requestSingleInstanceLock()) {
   process.exit(0);
 }
 
-const userConfig = loadUserConfig(app.getPath('userData'));
+const userDataDir = app.getPath('userData');
+const userConfig = loadUserConfig(userDataDir);
 const macShortcuts = isMacShortcutsEnabled(userConfig);
-const windowState = createWindowStateManager(() => path.join(app.getPath('userData'), 'window-state.json'));
+const windowState = createWindowStateManager(() => path.join(userDataDir, 'window-state.json'));
+let lastAccountIndex = loadLastAccountIndex(userDataDir);
 
 const GEMINI_CSS = fs.readFileSync(path.join(RENDERER_DIR, 'gemini.css'), 'utf-8');
 const NATIVE_GUARDS_JS = fs.readFileSync(path.join(RENDERER_DIR, 'native-guards.js'), 'utf-8');
@@ -62,6 +67,22 @@ let isQuitting = false;
 function quitApp() {
   isQuitting = true;
   app.quit();
+}
+
+function getCurrentHomeUrl() {
+  let index = lastAccountIndex;
+  if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+    const liveIndex = extractAccountIndex(mainWindow.webContents.getURL());
+    if (liveIndex !== null) index = liveIndex;
+  }
+  return getGeminiHomeUrl(index);
+}
+
+function rememberAccountFromUrl(url) {
+  const index = extractAccountIndex(url);
+  if (index === null || index === lastAccountIndex) return;
+  lastAccountIndex = index;
+  saveLastAccountIndex(userDataDir, index);
 }
 
 function applyWindowZoom(win) {
@@ -117,7 +138,7 @@ function toggleMainWindow() {
   }
 }
 
-function createMainWindow(startUrl = GEMINI_URL) {
+function createMainWindow(startUrl = getCurrentHomeUrl()) {
   const state = windowState.load();
   const icon = nativeImage.createFromPath(ICON_PATH);
 
@@ -145,9 +166,14 @@ function createMainWindow(startUrl = GEMINI_URL) {
 
   const wc = mainWindow.webContents;
 
-  wc.on('did-navigate', () => {
+  wc.on('did-navigate', (_event, url) => {
+    rememberAccountFromUrl(url);
     applyWindowZoom(mainWindow);
     void wc.setVisualZoomLevelLimits(1, 1);
+  });
+
+  wc.on('did-navigate-in-page', (_event, url) => {
+    rememberAccountFromUrl(url);
   });
 
   wc.on('dom-ready', () => {
@@ -246,7 +272,7 @@ function createTray() {
       click: () => {
         showMainWindow();
         if (mainWindow && !mainWindow.isDestroyed()) {
-          void mainWindow.webContents.loadURL(GEMINI_URL);
+          void mainWindow.webContents.loadURL(getCurrentHomeUrl());
         }
       },
     },
@@ -254,7 +280,7 @@ function createTray() {
     {
       label: 'Clear Cache && Reload',
       click: () => {
-        void clearCacheAndReload(() => mainWindow, showMainWindow);
+        void clearCacheAndReload(() => mainWindow, showMainWindow, getCurrentHomeUrl);
       },
     },
     { label: 'Quit Gemini', click: quitApp },
@@ -284,6 +310,6 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   setupSession();
   createTray();
-  const startUrl = process.argv.find((arg) => isGeminiUrl(arg)) || GEMINI_URL;
+  const startUrl = process.argv.find((arg) => isGeminiUrl(arg)) || getCurrentHomeUrl();
   createMainWindow(startUrl);
 });

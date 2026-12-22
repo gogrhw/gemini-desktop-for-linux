@@ -89,6 +89,55 @@ function isTrustedGoogleOrigin(urlStr) {
   }
 }
 
+function extractAccountIndex(urlStr) {
+  if (!isGeminiUrl(urlStr)) return null;
+  const u = new URL(urlStr);
+  const pathMatch = u.pathname.match(/^\/u\/(\d+)(?:\/|$)/);
+  let n = 0;
+  if (pathMatch) {
+    n = Number.parseInt(pathMatch[1], 10);
+  } else {
+    const authuser = u.searchParams.get('authuser');
+    if (authuser && /^\d+$/.test(authuser)) {
+      n = Number.parseInt(authuser, 10);
+    }
+  }
+  return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+}
+
+function getGeminiHomeUrl(accountIndex = 0) {
+  if (Number.isSafeInteger(accountIndex) && accountIndex > 0) {
+    return `https://gemini.google.com/u/${accountIndex}/app`;
+  }
+  return GEMINI_URL;
+}
+
+function loadLastAccountIndex(userDataDir) {
+  try {
+    const raw = fs.readFileSync(path.join(userDataDir, 'account-state.json'), 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Number.isSafeInteger(parsed?.accountIndex) && parsed.accountIndex >= 0
+      ? parsed.accountIndex
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveLastAccountIndex(userDataDir, accountIndex) {
+  if (!Number.isSafeInteger(accountIndex) || accountIndex < 0) return;
+  try {
+    fs.mkdirSync(userDataDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(userDataDir, 'account-state.json'),
+      JSON.stringify({ accountIndex }, null, 2),
+      'utf-8'
+    );
+  } catch (err) {
+    console.error('[Gemini] Failed to save account state:', err);
+  }
+}
+
 module.exports = {
   GEMINI_URL,
   DESKTOP_LAYOUT_WIDTH,
@@ -102,4 +151,8 @@ module.exports = {
   isGeminiUrl,
   isGoogleAuthUrl,
   isTrustedGoogleOrigin,
+  extractAccountIndex,
+  getGeminiHomeUrl,
+  loadLastAccountIndex,
+  saveLastAccountIndex,
 };

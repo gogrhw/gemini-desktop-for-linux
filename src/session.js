@@ -32,7 +32,7 @@ function setupSession() {
   });
 }
 
-async function clearCacheAndReload(getMainWindow, showMainWindow) {
+async function clearCacheAndReload(getMainWindow, showMainWindow, getHomeUrl = () => GEMINI_URL) {
   const existing = getMainWindow();
   const hadWindow = Boolean(existing && !existing.isDestroyed());
   showMainWindow();
@@ -52,7 +52,7 @@ async function clearCacheAndReload(getMainWindow, showMainWindow) {
     if (isGeminiUrl(win.webContents.getURL())) {
       win.webContents.reloadIgnoringCache();
     } else {
-      void win.webContents.loadURL(GEMINI_URL);
+      void win.webContents.loadURL(getHomeUrl());
     }
   }
 }
