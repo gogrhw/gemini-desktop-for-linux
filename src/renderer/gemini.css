@@ -25,13 +25,6 @@ modular-zero-state .blur-bg,
   animation: none !important;
 }
 
-/* Hide zero-state greeting headlines */
-modular-zero-state assistant-messages-primary,
-[data-chat-container][role="region"] h1,
-[data-chat-container][role="region"] [data-testid="zero-state-bottom-spacer"] {
-  display: none !important;
-}
-
 /* Hide bottom AI disclaimer while keeping comfortable composer padding */
 hallucination-disclaimer,
 [data-chat-composer-dock] > p,
