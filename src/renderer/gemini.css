@@ -15,10 +15,27 @@ gem-nav-list-item [data-test-id="new-badge"],
   display: none !important;
 }
 
-/* Pause homepage infinite blur/gradient animations to prevent 60%+ idle CPU */
+/* Disable homepage background glow and ambient animations */
+[data-masked-glow-tint],
 .nl-blob,
 .gradient-strip {
-  animation-play-state: paused !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* Hide zero-state greeting headlines and their bottom spacer */
+[data-chat-container][role="region"] h1,
+[data-chat-container][role="region"] [data-testid="zero-state-bottom-spacer"] {
+  display: none !important;
+}
+
+/* Hide bottom AI disclaimer while keeping comfortable dock padding */
+[data-chat-composer-dock] > p,
+[data-takeover-obstacle="bottom"] > p {
+  display: none !important;
+}
+[data-chat-composer-dock]:has(> p) {
+  padding-bottom: 16px !important;
 }
 
 /* Slightly refine chat text scale (~16px -> 14px) without nested compounding */
