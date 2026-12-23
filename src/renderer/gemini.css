@@ -15,7 +15,9 @@ gem-nav-list-item [data-test-id="new-badge"],
   display: none !important;
 }
 
-/* Disable homepage background glow and ambient animations */
+/* Hide homepage background glow, blur layers, and ambient animations */
+.lm-glow,
+modular-zero-state .blur-bg,
 [data-masked-glow-tint],
 .nl-blob,
 .gradient-strip {
@@ -23,17 +25,20 @@ gem-nav-list-item [data-test-id="new-badge"],
   animation: none !important;
 }
 
-/* Hide zero-state greeting headlines and their bottom spacer */
+/* Hide zero-state greeting headlines */
+modular-zero-state assistant-messages-primary,
 [data-chat-container][role="region"] h1,
 [data-chat-container][role="region"] [data-testid="zero-state-bottom-spacer"] {
   display: none !important;
 }
 
-/* Hide bottom AI disclaimer while keeping comfortable dock padding */
+/* Hide bottom AI disclaimer while keeping comfortable composer padding */
+hallucination-disclaimer,
 [data-chat-composer-dock] > p,
 [data-takeover-obstacle="bottom"] > p {
   display: none !important;
 }
+input-container:has(> hallucination-disclaimer):not(:has(.is-zero-state)),
 [data-chat-composer-dock]:has(> p) {
   padding-bottom: 16px !important;
 }
