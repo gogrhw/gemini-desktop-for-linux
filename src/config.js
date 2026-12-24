@@ -45,6 +45,19 @@ function isQuicDisabled() {
   return process.env.GEMINI_ENABLE_QUIC !== '1';
 }
 
+function buildCleanUserAgent(fallbackUa, appName = '') {
+  let ua = String(fallbackUa || '');
+  if (appName) {
+    const escaped = appName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    ua = ua.replace(new RegExp(`\\s+${escaped}\\/[^\\s]+`, 'gi'), '');
+  }
+  return ua
+    .replace(/\s+gemini-desktop-for-linux\/[^\s]+/gi, '')
+    .replace(/\s+Electron\/[^\s]+/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function isSafeHttpUrl(urlStr) {
   try {
     const u = new URL(urlStr);
@@ -147,6 +160,7 @@ module.exports = {
   loadUserConfig,
   isMacShortcutsEnabled,
   isQuicDisabled,
+  buildCleanUserAgent,
   isSafeHttpUrl,
   isGeminiUrl,
   isGoogleAuthUrl,

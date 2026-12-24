@@ -20,6 +20,7 @@ const {
   loadUserConfig,
   isMacShortcutsEnabled,
   isQuicDisabled,
+  buildCleanUserAgent,
   isSafeHttpUrl,
   isGeminiUrl,
   isGoogleAuthUrl,
@@ -39,9 +40,17 @@ if (typeof app.setDesktopName === 'function') {
   app.setDesktopName('gemini.desktop');
 }
 
+const CLEAN_UA = buildCleanUserAgent(app.userAgentFallback, app.getName());
+if (CLEAN_UA) {
+  app.userAgentFallback = CLEAN_UA;
+}
+
 if (isQuicDisabled()) {
   app.commandLine.appendSwitch('disable-quic');
 }
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -158,6 +167,7 @@ function createMainWindow(startUrl = getCurrentHomeUrl()) {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: true,
+      backgroundThrottling: false,
     },
   });
 
@@ -308,7 +318,7 @@ app.on('window-all-closed', () => {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
-  setupSession();
+  setupSession(CLEAN_UA);
   createTray();
   const startUrl = process.argv.find((arg) => isGeminiUrl(arg)) || getCurrentHomeUrl();
   createMainWindow(startUrl);

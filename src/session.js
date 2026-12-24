@@ -18,8 +18,11 @@ const ALLOWED_PERMISSIONS = new Set([
   'openExternal',
 ]);
 
-function setupSession() {
+function setupSession(userAgent = '') {
   const ses = session.defaultSession;
+  if (userAgent) {
+    ses.setUserAgent(userAgent);
+  }
 
   ses.setPermissionRequestHandler((webContents, permission, callback, details) => {
     const origin = details?.requestingUrl || webContents.getURL();
