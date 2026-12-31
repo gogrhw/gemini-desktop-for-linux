@@ -12,7 +12,6 @@ A lightweight, zero-dependency Electron desktop wrapper for [Google Gemini](http
 - **Native Desktop Feel**:
   - Blocks browser-style navigation and accidental zoom triggers (`Ctrl+R`, `F5`, `Ctrl +/-/0`, `Alt+Left/Right`, `Ctrl+P/S`, mouse side buttons, and `Ctrl+Wheel` / pinch zoom), while leaving `Ctrl+U` available for Gemini file upload.
   - Keeps Gemini in desktop layout on narrower windows by automatically scaling below `960px` width.
-  - Slightly refines chat text density (`0.875` scale, ~16px -> 14px) without compounding nested elements.
   - Remembers window position, size, and maximized state across restarts with multi-monitor bounds validation.
 - **Clean Auth & External Links**: Google Sign-In popups open inside an isolated child window, while non-Gemini links open in your default system browser.
 - **Scoped Permissions & Security**: Runs with `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`. Clipboard, microphone, media, and notification permissions are restricted strictly to `https://*.google.com`.
@@ -120,7 +119,7 @@ User data (Google session cookies, cache, and `window-state.json`) is stored in 
 │   ├── session.js           # Permissions and cache reset
 │   ├── input.js             # Context menu & shortcut guards
 │   └── renderer/
-│       ├── gemini.css       # Injected styles (CPU fix, typography, compact footer)
+│       ├── gemini.css       # Injected styles (CPU fix, sidebar typography, UI polish)
 │       ├── native-guards.js # Side-button, zoom, Tab & focus guards
 │       └── mac-shortcuts.js # Optional Mac shortcut label formatter
 ├── package.json
